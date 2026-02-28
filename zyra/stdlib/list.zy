@@ -1,0 +1,47 @@
+-- Module: std.list
+-- List manipulation functions for the Zyra standard library.
+
+--- Return a sorted copy of the list
+pub fn sort(lst: [int]) -> [int] {
+  __intrinsic_sort(lst)
+}
+
+--- Return a reversed copy of the list
+pub fn reverse(lst: [int]) -> [int] {
+  __intrinsic_reverse(lst)
+}
+
+--- Flatten one level of nesting from a list of lists
+pub fn flatten(lst: [[int]]) -> [int] {
+  __intrinsic_flatten(lst)
+}
+
+--- Apply a function to each element and return a new list
+pub fn map(lst: [int], f: (int) -> int) -> [int] {
+  __intrinsic_map(lst, f)
+}
+
+--- Keep only elements for which the function returns true
+pub fn filter(lst: [int], f: (int) -> bool) -> [int] {
+  __intrinsic_filter(lst, f)
+}
+
+--- Fold left over the list with an accumulator
+pub fn reduce(lst: [int], f: (int, int) -> int, init: int) -> int {
+  __intrinsic_reduce(lst, f, init)
+}
+
+--- Combine two lists into a list of tuples
+pub fn zip(a: [int], b: [int]) -> [(int, int)] {
+  __intrinsic_zip(a, b)
+}
+
+--- Return a list of (index, value) tuples
+pub fn enumerate(lst: [int]) -> [(int, int)] {
+  __intrinsic_enumerate(lst)
+}
+
+--- Check if a list contains an item
+pub fn contains(lst: [int], item: int) -> bool {
+  __intrinsic_contains(lst, item)
+}

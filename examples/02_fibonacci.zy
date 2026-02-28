@@ -1,0 +1,53 @@
+-- Program 2: Fibonacci
+-- Demonstrates: recursion, iteration, match, loops, ranges
+
+--- Recursive Fibonacci
+fn fib_recursive(n: int) -> int {
+  match n {
+    0 => 0
+    1 => 1
+    _ => fib_recursive(n - 1) + fib_recursive(n - 2)
+  }
+}
+
+--- Iterative Fibonacci using a loop
+fn fib_iterative(n: int) -> int {
+  if n <= 1 { return n }
+
+  let mut a = 0
+  let mut b = 1
+  for _ in 2..=n {
+    let temp = a + b
+    a = b
+    b = temp
+  }
+  b
+}
+
+fn main() -> unit {
+  -- Recursive version: fib(0) through fib(10)
+  println("Recursive:")
+  for i in 0..=10 {
+    println("fib({i}) = {fib_recursive(i)}")
+  }
+
+  -- Iterative version: fib(0) through fib(10)
+  println("")
+  println("Iterative:")
+  for i in 0..=10 {
+    println("fib({i}) = {fib_iterative(i)}")
+  }
+
+  -- Verify both produce the same results
+  println("")
+  let mut all_match = true
+  for i in 0..=10 {
+    if fib_recursive(i) != fib_iterative(i) {
+      all_match = false
+      println("MISMATCH at fib({i})")
+    }
+  }
+  if all_match {
+    println("All results match!")
+  }
+}

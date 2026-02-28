@@ -1,0 +1,40 @@
+-- Module: math_utils
+-- Demonstrates: pub exports, multiple functions, doc comments, guard
+
+--- Compute the absolute value of an integer
+pub fn abs(x: int) -> int {
+  if x < 0 { -x } else { x }
+}
+
+--- Compute the minimum of two integers
+pub fn min(a: int, b: int) -> int {
+  if a <= b { a } else { b }
+}
+
+--- Compute the maximum of two integers
+pub fn max(a: int, b: int) -> int {
+  if a >= b { a } else { b }
+}
+
+--- Clamp a value between a minimum and maximum
+pub fn clamp(value: int, low: int, high: int) -> int {
+  guard low <= high else { panic("clamp: low must be <= high") }
+  min(max(value, low), high)
+}
+
+--- Compute the greatest common divisor using Euclid's algorithm
+pub fn gcd(a: int, b: int) -> int {
+  let mut x = abs(a)
+  let mut y = abs(b)
+  while y != 0 {
+    let temp = y
+    y = x % y
+    x = temp
+  }
+  x
+}
+
+-- Private helper — not exported
+fn internal_helper() -> int {
+  42
+}

@@ -1,0 +1,12 @@
+-- Module: std.map
+-- Map (dictionary) functions for the Zyra standard library.
+
+--- Return a list of (key, value) tuples for all entries
+pub fn entries(m: {str: int}) -> [(str, int)] {
+  __intrinsic_entries(m)
+}
+
+--- Merge two maps, with the second map's values taking priority
+pub fn merge(m1: {str: int}, m2: {str: int}) -> {str: int} {
+  __intrinsic_merge(m1, m2)
+}

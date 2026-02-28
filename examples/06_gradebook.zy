@@ -1,0 +1,460 @@
+-- Program 6: Student Grade Book
+-- Demonstrates: structs, enums, pattern matching, Result/Option, pipe,
+--   guard, closures, stdlib, string interpolation, error propagation,
+--   loops, and method dispatch.
+
+use std.math
+use std.string
+
+-- ── Data Types ──────────────────────────────────────────────────
+
+enum LetterGrade {
+  A
+  B
+  C
+  D
+  F
+}
+
+enum Subject {
+  Math
+  Science
+  English
+  History
+  Art
+}
+
+struct GradeEntry {
+  subject: Subject
+  score: int
+  weight: int
+}
+
+struct Student {
+  name: str
+  id: int
+  grades: [GradeEntry]
+}
+
+struct ClassRoom {
+  name: str
+  students: [Student]
+}
+
+struct ReportCard {
+  student_name: str
+  average: int
+  letter: LetterGrade
+  honor_roll: bool
+  summary: str
+}
+
+-- ── Pure Functions ──────────────────────────────────────────────
+
+--- Convert a numeric score to a letter grade
+fn score_to_letter(score: int) -> LetterGrade {
+  match score {
+    90..=100 => A
+    80..=89  => B
+    70..=79  => C
+    60..=69  => D
+    _        => F
+  }
+}
+
+--- Get the display string for a letter grade
+fn letter_to_string(grade: LetterGrade) -> str {
+  match grade {
+    A => "A"
+    B => "B"
+    C => "C"
+    D => "D"
+    F => "F"
+  }
+}
+
+--- Get the display string for a subject
+fn subject_to_string(subj: Subject) -> str {
+  match subj {
+    Math    => "Mathematics"
+    Science => "Science"
+    English => "English"
+    History => "History"
+    Art     => "Art"
+  }
+}
+
+--- Get grade points (x100 to avoid float)
+fn letter_to_points(grade: LetterGrade) -> int {
+  match grade {
+    A => 400
+    B => 300
+    C => 200
+    D => 100
+    F => 0
+  }
+}
+
+-- ── Validation ──────────────────────────────────────────────────
+
+--- Validate a score is within range 0-100
+fn validate_score(score: int) -> Result[int, str] {
+  guard score >= 0 else { return Err("score cannot be negative") }
+  guard score <= 100 else { return Err("score cannot exceed 100") }
+  Ok(score)
+}
+
+--- Validate a weight percentage is between 1 and 100
+fn validate_weight(weight: int) -> Result[int, str] {
+  guard weight > 0 else { return Err("weight must be positive") }
+  guard weight <= 100 else { return Err("weight cannot exceed 100") }
+  Ok(weight)
+}
+
+--- Create a validated grade entry (uses ! error propagation)
+fn make_grade(subj: Subject, score: int, weight: int) -> Result[GradeEntry, str] {
+  let valid_score = validate_score(score)!
+  let valid_weight = validate_weight(weight)!
+  Ok(GradeEntry { subject: subj, score: valid_score, weight: valid_weight })
+}
+
+-- ── Analytics ───────────────────────────────────────────────────
+
+--- Compute the weighted average (weight is percentage: 30 = 30%)
+fn weighted_average(grades: [GradeEntry]) -> int {
+  guard grades |> len() > 0 else { return 0 }
+
+  let mut total_weighted = 0
+  let mut total_weight = 0
+
+  for entry in grades {
+    total_weighted = total_weighted + entry.score * entry.weight
+    total_weight = total_weight + entry.weight
+  }
+
+  guard total_weight > 0 else { return 0 }
+  total_weighted // total_weight
+}
+
+--- Check if a student qualifies for honor roll (avg >= 85, no F grades)
+fn is_honor_roll(grades: [GradeEntry]) -> bool {
+  let avg = weighted_average(grades)
+  if avg < 85 {
+    return false
+  }
+
+  for entry in grades {
+    match score_to_letter(entry.score) {
+      F => { return false }
+      _ => ()
+    }
+  }
+
+  true
+}
+
+--- Find the highest scoring entry
+fn best_subject(grades: [GradeEntry]) -> str {
+  guard grades |> len() > 0 else { return "none" }
+
+  let mut best_score = -1
+  let mut best_name = "none"
+
+  for entry in grades {
+    if entry.score > best_score {
+      best_score = entry.score
+      best_name = subject_to_string(entry.subject)
+    }
+  }
+
+  "{best_name} ({best_score})"
+}
+
+--- Find the lowest scoring entry
+fn worst_subject(grades: [GradeEntry]) -> str {
+  guard grades |> len() > 0 else { return "none" }
+
+  let mut worst_score = 101
+  let mut worst_name = "none"
+
+  for entry in grades {
+    if entry.score < worst_score {
+      worst_score = entry.score
+      worst_name = subject_to_string(entry.subject)
+    }
+  }
+
+  "{worst_name} ({worst_score})"
+}
+
+--- Count how many subjects have each letter grade
+fn grade_distribution(grades: [GradeEntry]) -> str {
+  let mut a_count = 0
+  let mut b_count = 0
+  let mut c_count = 0
+  let mut d_count = 0
+  let mut f_count = 0
+
+  for entry in grades {
+    match score_to_letter(entry.score) {
+      A => { a_count = a_count + 1 }
+      B => { b_count = b_count + 1 }
+      C => { c_count = c_count + 1 }
+      D => { d_count = d_count + 1 }
+      F => { f_count = f_count + 1 }
+    }
+  }
+
+  "A:{a_count} B:{b_count} C:{c_count} D:{d_count} F:{f_count}"
+}
+
+-- ── Report Generation ───────────────────────────────────────────
+
+--- Generate a full report card for a student
+fn generate_report(student: Student) -> ReportCard {
+  let avg = weighted_average(student.grades)
+  let letter = score_to_letter(avg)
+  let honor = is_honor_roll(student.grades)
+
+  let honor_str = if honor { "Yes" } else { "No" }
+
+  let summary = string.join([
+    "Student: {student.name} (ID: {student.id})",
+    "  Weighted Average: {avg}",
+    "  Letter Grade: {letter_to_string(letter)}",
+    "  Honor Roll: {honor_str}",
+    "  Distribution: {grade_distribution(student.grades)}",
+    "  Best Subject: {best_subject(student.grades)}",
+    "  Needs Work: {worst_subject(student.grades)}",
+  ], "\n")
+
+  ReportCard {
+    student_name: student.name,
+    average: avg,
+    letter: letter,
+    honor_roll: honor,
+    summary: summary,
+  }
+}
+
+--- Print a separator line
+fn separator() -> unit {
+  println("================================================================")
+}
+
+--- Print the class summary with student rankings
+fn class_summary(classroom: ClassRoom) -> unit {
+  separator()
+  println("CLASS SUMMARY: {string.to_upper(classroom.name)}")
+  separator()
+
+  let num_students = classroom.students |> len()
+  println("Total Students: {num_students}")
+
+  -- Compute class average and honor count
+  let mut total_avg = 0
+  let mut honor_count = 0
+
+  for student in classroom.students {
+    let avg = weighted_average(student.grades)
+    total_avg = total_avg + avg
+    if is_honor_roll(student.grades) {
+      honor_count = honor_count + 1
+    }
+  }
+
+  let class_avg = total_avg // num_students
+  let class_letter = score_to_letter(class_avg)
+
+  println("Class Average: {class_avg}")
+  println("Class Grade: {letter_to_string(class_letter)}")
+  println("Honor Roll: {honor_count}/{num_students}")
+  println("")
+
+  -- Rank students by weighted average (selection sort)
+  let mut used = [false, false, false, false, false]
+
+  println("  Rank | Student   | Avg  | Grade | Honor Roll")
+  println("  -----|-----------|------|-------|----------")
+
+  for rank in 0..num_students {
+    let mut best_idx = -1
+    let mut best_avg = -1
+
+    for i in 0..num_students {
+      if not used[i] {
+        let avg = weighted_average(classroom.students[i].grades)
+        if avg > best_avg {
+          best_avg = avg
+          best_idx = i
+        }
+      }
+    }
+
+    if best_idx >= 0 {
+      used[best_idx] = true
+      let s = classroom.students[best_idx]
+      let avg = weighted_average(s.grades)
+      let letter = score_to_letter(avg)
+      let honor_str = if is_honor_roll(s.grades) { "Yes" } else { "No" }
+      let display_rank = rank + 1
+      println("  {display_rank}    | {s.name}     | {avg}  | {letter_to_string(letter)}     | {honor_str}")
+    }
+  }
+}
+
+-- ── Main Program ────────────────────────────────────────────────
+
+fn main() {
+  println("")
+  separator()
+  println("         ZYRA ACADEMY — GRADE BOOK SYSTEM")
+  separator()
+  println("")
+
+  -- Build student records (weight is percentage: 30 = 30%)
+  let alice = Student {
+    name: "Alice",
+    id: 1001,
+    grades: [
+      GradeEntry { subject: Math, score: 95, weight: 30 },
+      GradeEntry { subject: Science, score: 88, weight: 25 },
+      GradeEntry { subject: English, score: 92, weight: 20 },
+      GradeEntry { subject: History, score: 78, weight: 15 },
+      GradeEntry { subject: Art, score: 96, weight: 10 },
+    ],
+  }
+
+  let bob = Student {
+    name: "Bob",
+    id: 1002,
+    grades: [
+      GradeEntry { subject: Math, score: 72, weight: 30 },
+      GradeEntry { subject: Science, score: 65, weight: 25 },
+      GradeEntry { subject: English, score: 80, weight: 20 },
+      GradeEntry { subject: History, score: 70, weight: 15 },
+      GradeEntry { subject: Art, score: 85, weight: 10 },
+    ],
+  }
+
+  let carol = Student {
+    name: "Carol",
+    id: 1003,
+    grades: [
+      GradeEntry { subject: Math, score: 98, weight: 30 },
+      GradeEntry { subject: Science, score: 94, weight: 25 },
+      GradeEntry { subject: English, score: 90, weight: 20 },
+      GradeEntry { subject: History, score: 88, weight: 15 },
+      GradeEntry { subject: Art, score: 92, weight: 10 },
+    ],
+  }
+
+  let dave = Student {
+    name: "Dave",
+    id: 1004,
+    grades: [
+      GradeEntry { subject: Math, score: 55, weight: 30 },
+      GradeEntry { subject: Science, score: 62, weight: 25 },
+      GradeEntry { subject: English, score: 45, weight: 20 },
+      GradeEntry { subject: History, score: 58, weight: 15 },
+      GradeEntry { subject: Art, score: 70, weight: 10 },
+    ],
+  }
+
+  let eve = Student {
+    name: "Eve",
+    id: 1005,
+    grades: [
+      GradeEntry { subject: Math, score: 87, weight: 30 },
+      GradeEntry { subject: Science, score: 91, weight: 25 },
+      GradeEntry { subject: English, score: 85, weight: 20 },
+      GradeEntry { subject: History, score: 93, weight: 15 },
+      GradeEntry { subject: Art, score: 88, weight: 10 },
+    ],
+  }
+
+  let classroom = ClassRoom {
+    name: "Advanced Programming 101",
+    students: [alice, bob, carol, dave, eve],
+  }
+
+  -- Generate and print individual report cards
+  for student in classroom.students {
+    let report = generate_report(student)
+    separator()
+    println("REPORT CARD")
+    separator()
+    println(report.summary)
+    println("")
+  }
+
+  -- Print class summary with rankings
+  println("")
+  class_summary(classroom)
+
+  -- Demonstrate error handling with invalid grades
+  println("")
+  separator()
+  println("VALIDATION DEMO")
+  separator()
+
+  match make_grade(Math, 105, 50) {
+    Ok(entry) => println("Unexpected success: {entry.score}")
+    Err(msg) => println("Invalid score (105): {msg}")
+  }
+
+  match make_grade(Science, 85, -10) {
+    Ok(entry) => println("Unexpected success: {entry.score}")
+    Err(msg) => println("Invalid weight (-10): {msg}")
+  }
+
+  match make_grade(English, -5, 30) {
+    Ok(entry) => println("Unexpected success: {entry.score}")
+    Err(msg) => println("Negative score (-5): {msg}")
+  }
+
+  match make_grade(History, 75, 40) {
+    Ok(entry) => {
+      let letter = score_to_letter(entry.score)
+      println("Valid grade: {subject_to_string(entry.subject)} = {entry.score} ({letter_to_string(letter)})")
+    }
+    Err(msg) => println("Unexpected error: {msg}")
+  }
+
+  -- Demonstrate pipe and functional composition
+  println("")
+  separator()
+  println("PIPE OPERATOR DEMO")
+  separator()
+  let score = 87
+  let result = score |> score_to_letter() |> letter_to_string()
+  println("Score {score} -> Letter {result}")
+
+  let raw_name = "  alice johnson  "
+  let trimmed = string.trim(raw_name)
+  let formatted = string.to_upper(trimmed)
+  println("Raw: '{raw_name}' -> Formatted: '{formatted}'")
+
+  -- GPA calculation (using integer math x100)
+  println("")
+  separator()
+  println("GPA CALCULATION")
+  separator()
+
+  for student in classroom.students {
+    let mut gpa_sum = 0
+    let mut count = 0
+    for entry in student.grades {
+      let letter = score_to_letter(entry.score)
+      gpa_sum = gpa_sum + letter_to_points(letter)
+      count = count + 1
+    }
+    let gpa_whole = gpa_sum // count // 100
+    let gpa_frac = gpa_sum // count % 100
+    println("{student.name}: GPA = {gpa_whole}.{gpa_frac}")
+  }
+
+  println("")
+  println("Grade book system complete.")
+  separator()
+}

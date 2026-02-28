@@ -1,0 +1,37 @@
+-- Module: std.math
+-- Mathematical functions for the Zyra standard library.
+
+--- Compute the square root of a number
+pub fn sqrt(x: float) -> float {
+  __intrinsic_sqrt(x)
+}
+
+--- Round a number down to the nearest integer
+pub fn floor(x: float) -> int {
+  __intrinsic_floor(x)
+}
+
+--- Round a number up to the nearest integer
+pub fn ceil(x: float) -> int {
+  __intrinsic_ceil(x)
+}
+
+--- Raise base to the power of exp
+pub fn pow(base: float, exp: float) -> float {
+  __intrinsic_pow(base, exp)
+}
+
+--- Compute the absolute value of an integer
+pub fn abs(x: int) -> int {
+  __intrinsic_abs(x)
+}
+
+--- Return the smaller of two integers
+pub fn min(a: int, b: int) -> int {
+  __intrinsic_min(a, b)
+}
+
+--- Return the larger of two integers
+pub fn max(a: int, b: int) -> int {
+  __intrinsic_max(a, b)
+}

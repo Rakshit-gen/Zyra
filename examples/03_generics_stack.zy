@@ -1,0 +1,100 @@
+-- Program 3: Generic Stack
+-- Demonstrates: generics, structs, methods, Result, Option, pattern matching
+
+struct StackError {
+  message: str
+}
+
+struct Stack[T] {
+  items: [T]
+}
+
+impl[T] Stack[T] {
+  --- Create an empty stack
+  fn new() -> Stack[T] {
+    Stack { items: [] }
+  }
+
+  --- Push an item onto the stack
+  fn push(self, item: T) -> Stack[T] {
+    Stack { items: self.items + [item] }
+  }
+
+  --- Pop the top item, returning a Result
+  fn pop(self) -> Result[(T, Stack[T]), StackError] {
+    if self.items |> len() == 0 {
+      Err(StackError { message: "pop from empty stack" })
+    } else {
+      let last_idx = (self.items |> len()) - 1
+      let top = self.items[last_idx]
+      let rest = self.items[0..last_idx]
+      Ok((top, Stack { items: rest }))
+    }
+  }
+
+  --- Peek at the top item without removing it
+  fn peek(self) -> Option[T] {
+    if self.items |> len() == 0 {
+      None
+    } else {
+      let last_idx = (self.items |> len()) - 1
+      Some(self.items[last_idx])
+    }
+  }
+
+  --- Check if the stack is empty
+  fn is_empty(self) -> bool {
+    self.items |> len() == 0
+  }
+
+  --- Get the number of items
+  fn size(self) -> int {
+    self.items |> len()
+  }
+}
+
+fn main() -> unit {
+  -- Stack of integers
+  println("--- Integer Stack ---")
+  let s0 = Stack[int].new()
+  let s1 = s0.push(10)
+  let s2 = s1.push(20)
+  let s3 = s2.push(30)
+
+  println("size: {s3.size()}")
+  println("empty: {s3.is_empty()}")
+
+  match s3.peek() {
+    Some(top) => println("peek: {top}")
+    None => println("peek: empty")
+  }
+
+  match s3.pop() {
+    Ok((value, remaining)) => {
+      println("popped: {value}")
+      println("remaining size: {remaining.size()}")
+    }
+    Err(e) => println("error: {e.message}")
+  }
+
+  -- Pop from empty stack
+  let empty = Stack[int].new()
+  match empty.pop() {
+    Ok((value, _)) => println("got: {value}")
+    Err(e) => println("error: {e.message}")
+  }
+
+  -- Stack of strings
+  println("")
+  println("--- String Stack ---")
+  let words = Stack[str].new()
+    .push("hello")
+    .push("world")
+    .push("zyra")
+
+  println("size: {words.size()}")
+  match words.peek() {
+    Some(top) => println("peek: {top}")
+    None => println("peek: empty")
+  }
+}

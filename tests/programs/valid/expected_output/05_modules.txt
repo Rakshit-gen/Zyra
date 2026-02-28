@@ -1,0 +1,20 @@
+--- Qualified Access ---
+abs(-7) = 7
+min(3, 8) = 3
+max(3, 8) = 8
+
+--- Named Imports ---
+clamp(15, 0, 10) = 10
+clamp(-5, 0, 10) = 0
+clamp(5, 0, 10) = 5
+
+--- Aliased Import ---
+gcd(12, 8) = 4
+gcd(100, 75) = 25
+gcd(17, 13) = 1
+
+--- Combined ---
+abs(-42) = 42
+gcd(42, 18) = 6
+min(42, 18) = 18
+max(42, 18) = 42

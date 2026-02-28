@@ -1,0 +1,47 @@
+-- Module: std.string
+-- String manipulation functions for the Zyra standard library.
+
+--- Convert a string to uppercase
+pub fn to_upper(s: str) -> str {
+  __intrinsic_to_upper(s)
+}
+
+--- Convert a string to lowercase
+pub fn to_lower(s: str) -> str {
+  __intrinsic_to_lower(s)
+}
+
+--- Replace all occurrences of old with new in s
+pub fn replace(s: str, old: str, new: str) -> str {
+  __intrinsic_replace(s, old, new)
+}
+
+--- Split a string by a separator into a list of substrings
+pub fn split(s: str, sep: str) -> [str] {
+  __intrinsic_split(s, sep)
+}
+
+--- Join a list of strings with a separator
+pub fn join(parts: [str], sep: str) -> str {
+  __intrinsic_join(parts, sep)
+}
+
+--- Remove leading and trailing whitespace from a string
+pub fn trim(s: str) -> str {
+  __intrinsic_trim(s)
+}
+
+--- Check if a string starts with a prefix
+pub fn starts_with(s: str, prefix: str) -> bool {
+  __intrinsic_starts_with(s, prefix)
+}
+
+--- Check if a string ends with a suffix
+pub fn ends_with(s: str, suffix: str) -> bool {
+  __intrinsic_ends_with(s, suffix)
+}
+
+--- Return the character at the given index
+pub fn char_at(s: str, index: int) -> str {
+  __intrinsic_char_at(s, index)
+}

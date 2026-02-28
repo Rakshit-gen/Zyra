@@ -1,0 +1,42 @@
+-- Program 5: Modules
+-- Demonstrates: imports (whole, named, aliased), namespace access
+
+-- Import whole module
+use math_utils
+
+-- Also demonstrate named imports (aliased)
+use math_utils.{clamp, gcd as greatest_common_divisor}
+
+fn main() -> unit {
+  -- Using fully qualified names via whole-module import
+  println("--- Qualified Access ---")
+  println("abs(-7) = {math_utils.abs(-7)}")
+  println("min(3, 8) = {math_utils.min(3, 8)}")
+  println("max(3, 8) = {math_utils.max(3, 8)}")
+
+  -- Using named imports
+  println("")
+  println("--- Named Imports ---")
+  println("clamp(15, 0, 10) = {clamp(15, 0, 10)}")
+  println("clamp(-5, 0, 10) = {clamp(-5, 0, 10)}")
+  println("clamp(5, 0, 10) = {clamp(5, 0, 10)}")
+
+  -- Using aliased import
+  println("")
+  println("--- Aliased Import ---")
+  println("gcd(12, 8) = {greatest_common_divisor(12, 8)}")
+  println("gcd(100, 75) = {greatest_common_divisor(100, 75)}")
+  println("gcd(17, 13) = {greatest_common_divisor(17, 13)}")
+
+  -- Combining results
+  println("")
+  println("--- Combined ---")
+  let a = -42
+  let b = 18
+  let abs_a = math_utils.abs(a)
+  let g = greatest_common_divisor(abs_a, b)
+  println("abs({a}) = {abs_a}")
+  println("gcd({abs_a}, {b}) = {g}")
+  println("min({abs_a}, {b}) = {math_utils.min(abs_a, b)}")
+  println("max({abs_a}, {b}) = {math_utils.max(abs_a, b)}")
+}

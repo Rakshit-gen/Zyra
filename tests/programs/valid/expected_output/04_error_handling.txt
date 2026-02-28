@@ -1,0 +1,16 @@
+--- Valid User ---
+Created: Alice, age 30, email alice@example.com
+Nickname: Ali
+
+--- Empty Name ---
+Error in name: name cannot be empty
+
+--- Invalid Age ---
+Error in age: age must be between 0 and 150
+
+--- Invalid Email ---
+Error in email: email must contain @
+
+--- Result to Option ---
+Age: 25
+Bad age as option: -1

@@ -1,0 +1,11 @@
+--- Integer Stack ---
+size: 3
+empty: false
+peek: 30
+popped: 30
+remaining size: 2
+error: pop from empty stack
+
+--- String Stack ---
+size: 3
+peek: zyra

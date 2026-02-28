@@ -1,0 +1,50 @@
+-- Program 1: Hello World + Variables + Basic I/O
+-- Demonstrates: printing, variables, mutability, arithmetic, interpolation
+
+--- Entry point
+fn main() -> unit {
+  -- Immutable bindings
+  let greeting = "Hello, Zyra!"
+  println(greeting)
+
+  -- Type inference with various types
+  let x = 10
+  let y = 3
+  let sum = x + y
+  let diff = x - y
+  let product = x * y
+  let quotient = x / y
+  let int_div = x // y
+  let remainder = x % y
+  let power = x ** 2
+
+  -- String interpolation
+  println("{x} + {y} = {sum}")
+  println("{x} - {y} = {diff}")
+  println("{x} * {y} = {product}")
+  println("{x} / {y} = {quotient}")
+  println("{x} // {y} = {int_div}")
+  println("{x} % {y} = {remainder}")
+  println("{x} ** 2 = {power}")
+
+  -- Mutable variable
+  let mut counter = 0
+  counter += 1
+  counter += 1
+  counter += 1
+  println("counter = {counter}")
+
+  -- Boolean and string types
+  let is_active = true
+  let name = "Zyra"
+  let version = 1
+  println("{name} v{version} — active: {is_active}")
+
+  -- Multiline and raw strings
+  let multi = "line one
+line two"
+  println(multi)
+
+  let raw = r"no \escape \here"
+  println(raw)
+}

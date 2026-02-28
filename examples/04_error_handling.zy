@@ -1,0 +1,111 @@
+-- Program 4: Error Handling
+-- Demonstrates: Result, Option, ! propagation, ?? coalescing, custom errors
+
+struct ValidationError {
+  field: str
+  message: str
+}
+
+struct User {
+  name: str
+  age: int
+  email: str
+}
+
+--- Validate that a name is non-empty
+fn validate_name(name: str) -> Result[str, ValidationError] {
+  if name |> len() == 0 {
+    Err(ValidationError { field: "name", message: "name cannot be empty" })
+  } else {
+    Ok(name)
+  }
+}
+
+--- Validate that age is within range
+fn validate_age(age: int) -> Result[int, ValidationError] {
+  if age < 0 or age > 150 {
+    Err(ValidationError { field: "age", message: "age must be between 0 and 150" })
+  } else {
+    Ok(age)
+  }
+}
+
+--- Validate email contains @
+fn validate_email(email: str) -> Result[str, ValidationError] {
+  if not (email |> contains("@")) {
+    Err(ValidationError { field: "email", message: "email must contain @" })
+  } else {
+    Ok(email)
+  }
+}
+
+--- Create a validated user — uses ! propagation
+fn create_user(name: str, age: int, email: str) -> Result[User, ValidationError] {
+  let valid_name = validate_name(name)!
+  let valid_age = validate_age(age)!
+  let valid_email = validate_email(email)!
+
+  Ok(User { name: valid_name, age: valid_age, email: valid_email })
+}
+
+--- Look up a user's nickname (might not exist)
+fn get_nickname(user: User) -> Option[str] {
+  if user.name == "Alice" {
+    Some("Ali")
+  } else {
+    None
+  }
+}
+
+fn main() -> unit {
+  -- Successful user creation
+  println("--- Valid User ---")
+  match create_user("Alice", 30, "alice@example.com") {
+    Ok(user) => {
+      println("Created: {user.name}, age {user.age}, email {user.email}")
+
+      -- Option with ?? coalescing
+      let nick = get_nickname(user) ?? "no nickname"
+      println("Nickname: {nick}")
+    }
+    Err(e) => println("Error in {e.field}: {e.message}")
+  }
+
+  -- Failed: empty name
+  println("")
+  println("--- Empty Name ---")
+  match create_user("", 25, "bob@example.com") {
+    Ok(user) => println("Created: {user.name}")
+    Err(e) => println("Error in {e.field}: {e.message}")
+  }
+
+  -- Failed: invalid age
+  println("")
+  println("--- Invalid Age ---")
+  match create_user("Charlie", -5, "charlie@example.com") {
+    Ok(user) => println("Created: {user.name}")
+    Err(e) => println("Error in {e.field}: {e.message}")
+  }
+
+  -- Failed: invalid email
+  println("")
+  println("--- Invalid Email ---")
+  match create_user("Diana", 28, "not-an-email") {
+    Ok(user) => println("Created: {user.name}")
+    Err(e) => println("Error in {e.field}: {e.message}")
+  }
+
+  -- Converting Result to Option
+  println("")
+  println("--- Result to Option ---")
+  let result = validate_age(25)
+  let maybe_age: Option[int] = result.ok()
+  match maybe_age {
+    Some(age) => println("Age: {age}")
+    None => println("No valid age")
+  }
+
+  let bad_result = validate_age(-1)
+  let no_age: Option[int] = bad_result.ok()
+  println("Bad age as option: {no_age ?? -1}")
+}
